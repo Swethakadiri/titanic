@@ -24,7 +24,6 @@ with col2:
     parch = st.number_input("Parents / Children aboard", value=0, min_value=0)
 
 if st.button("Predict Survival", type="primary"):
-    # Replicate notebook feature engineering
     is_alone = 1 if (sibsp == 0 and parch == 0) else 0
     is_male = 1 if sex == "male" else 0
     is_adult_male = 1 if (is_male and age >= 16) else 0
@@ -41,12 +40,15 @@ if st.button("Predict Survival", type="primary"):
         'embarked_Q': embarked == "Queenstown",
         'embarked_S': embarked == "Southampton",
         'who_man': (sex == "male" and age >= 16),
-        'who_woman': (sex == "female" and age >= 16)
+        'who_woman': (sex == "female" and age >= 16),
+        'class_Second': pclass == 2,
+        'class_Third': pclass == 3,
+        'embark_town_Queenstown': embarked == "Queenstown",
+        'embark_town_Southampton': embarked == "Southampton",
     }
 
-    # Filter out 'embark_town' to match the actual input features
-    features = [col for col in model_features if col != 'embark_town']
-    input_df = pd.DataFrame([input_data])[features]
+    # Reindex ensures exact column order and fills any extra dummy columns with 0
+    input_df = pd.DataFrame([input_data]).reindex(columns=model_features, fill_value=0)
 
     prediction = model.predict(input_df)[0]
     prob_survived = model.predict_proba(input_df)[0][1]
